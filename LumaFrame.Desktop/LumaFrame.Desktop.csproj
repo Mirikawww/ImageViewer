@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Version>1.0.3</Version>
+    <AssemblyName>LumaFrame</AssemblyName>
+    <RootNamespace>LumaFrame.Desktop</RootNamespace>
+    <Product>图片查看器</Product>
+    <Description>Windows 图片查看器</Description>
+    <ApplicationIcon>Assets/LumaFrame.ico</ApplicationIcon>
+    <ApplicationManifest Condition="Exists('Platform/app.manifest')">Platform/app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/*.ico" />
+    <PackageReference Include="Avalonia.Win32" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <ProjectReference Include="../LumaFrame.Core/LumaFrame.Core.csproj" />
+    <InternalsVisibleTo Include="LumaFrame.UiTests" />
+  </ItemGroup>
+</Project>
+
+

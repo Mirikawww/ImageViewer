@@ -1,0 +1,176 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LumaFrame.Desktop.App">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Shell">#202020</SolidColorBrush>
+          <SolidColorBrush x:Key="Surface">#282828</SolidColorBrush>
+          <SolidColorBrush x:Key="Canvas">#181818</SolidColorBrush>
+          <SolidColorBrush x:Key="MicaCanvas">#64151515</SolidColorBrush>
+          <SolidColorBrush x:Key="MicaPanel">#40282828</SolidColorBrush>
+          <SolidColorBrush x:Key="Card">#303030</SolidColorBrush>
+          <SolidColorBrush x:Key="Hover">#333333</SolidColorBrush>
+          <SolidColorBrush x:Key="Press">#404040</SolidColorBrush>
+          <SolidColorBrush x:Key="Stroke">#3C3C3C</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#F1F1F1</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#B8B8B8</SolidColorBrush>
+          <SolidColorBrush x:Key="Accent">#60ACEE</SolidColorBrush>
+          <SolidColorBrush x:Key="OnAccent">#000000</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHover">#70B4F0</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentPressed">#7CBBF1</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentWash">#30404E</SolidColorBrush>
+          <Color x:Key="CheckLight">#4A4A4A</Color>
+          <Color x:Key="CheckDark">#363636</Color>
+          <SolidColorBrush x:Key="Error">#FFC2B8</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Shell">#F4F4F4</SolidColorBrush>
+          <SolidColorBrush x:Key="Surface">#FAFAFA</SolidColorBrush>
+          <SolidColorBrush x:Key="Canvas">#EEEEEE</SolidColorBrush>
+          <SolidColorBrush x:Key="MicaCanvas">#50EEEEEE</SolidColorBrush>
+          <SolidColorBrush x:Key="MicaPanel">#48FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Card">#EAEAEA</SolidColorBrush>
+          <SolidColorBrush x:Key="Hover">#E7E7E7</SolidColorBrush>
+          <SolidColorBrush x:Key="Press">#DEDEDE</SolidColorBrush>
+          <SolidColorBrush x:Key="Stroke">#D8D8D8</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#242424</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#555555</SolidColorBrush>
+          <SolidColorBrush x:Key="Accent">#0066B4</SolidColorBrush>
+          <SolidColorBrush x:Key="OnAccent">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHover">#005CA2</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentPressed">#005493</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentWash">#DFEAF2</SolidColorBrush>
+          <Color x:Key="CheckLight">#F0F0F0</Color>
+          <Color x:Key="CheckDark">#D4D4D4</Color>
+          <SolidColorBrush x:Key="Error">#922920</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="Background" Value="{DynamicResource Shell}" />
+    </Style>
+    <Style Selector="Grid.viewer-shell"><Setter Property="Background" Value="{DynamicResource Shell}" /></Style>
+    <Style Selector="Grid.viewer-shell.mica"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Border.viewer-canvas"><Setter Property="Background" Value="{DynamicResource Canvas}" /></Style>
+    <Style Selector="Grid.viewer-shell.mica Border.viewer-canvas"><Setter Property="Background" Value="{DynamicResource MicaCanvas}" /></Style>
+    <Style Selector="Border.viewer-panel"><Setter Property="Background" Value="{DynamicResource Surface}" /></Style>
+    <Style Selector="Grid.viewer-shell.mica Border.viewer-panel"><Setter Property="Background" Value="{DynamicResource MicaPanel}" /></Style>
+    <Style Selector="Button.tool">
+      <Setter Property="MinWidth" Value="34" /><Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="8,0" /><Setter Property="Margin" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Press}" />
+    </Style>
+    <Style Selector="Button.tool:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="Button.tool.primary">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+      <Setter Property="Padding" Value="13,0" />
+    </Style>
+    <Style Selector="Button.tool.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+    <Style Selector="Button.tool.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+    </Style>
+    <Style Selector="Button.tool.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Button.tool.rail">
+      <Setter Property="Width" Value="36" /><Setter Property="Height" Value="44" />
+      <Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="{DynamicResource Shell}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Stroke}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.tool.rail:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Button.caption">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="41" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Press}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#C42B1C" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.caption.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#A32116" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.caption:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Muted}" /></Style>
+    <Style Selector="ListBox.film">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.film ListBoxItem">
+      <Setter Property="Margin" Value="0,0,5,0" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.film ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+    </Style>
+    <Style Selector="ListBox.film ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentWash}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </Application.Styles>
+</Application>
+

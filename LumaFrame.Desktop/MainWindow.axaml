@@ -1,0 +1,126 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:LumaFrame.Desktop"
+        xmlns:controls="using:LumaFrame.Desktop.Controls"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="LumaFrame.Desktop.MainWindow" Title="{x:Static local:App.DisplayName}" Icon="avares://LumaFrame/Assets/LumaFrame.ico"
+        MinWidth="666" MinHeight="470" Width="1180" Height="790" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" AutomationProperties.Name="{x:Static local:App.DisplayName}"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="0"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="None" Background="Transparent"
+        TransparencyBackgroundFallback="{DynamicResource Shell}">
+  <Grid x:Name="ViewerShell" RowDefinitions="Auto,*,Auto,Auto" Classes="viewer-shell">
+    <Border x:Name="Toolbar" Height="42" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0" VerticalAlignment="Center"
+                    chrome:WindowDecorationProperties.ElementRole="User">
+          <Button x:Name="OpenFileButton" Classes="tool" AutomationProperties.Name="打开图片" ToolTip.Tip="打开图片 (Ctrl+O)"><local:Glyph Kind="Open" /></Button>
+          <Button x:Name="OpenFolderButton" Classes="tool" AutomationProperties.Name="打开文件夹" ToolTip.Tip="打开文件夹 (Ctrl+Shift+O)"><local:Glyph Kind="Folder" /></Button>
+          <Button x:Name="RecentButton" Classes="tool" AutomationProperties.Name="最近打开" ToolTip.Tip="最近打开"><local:Glyph Kind="Recent" /></Button>
+        </StackPanel>
+        <Border x:Name="WindowDragRegion" Grid.Column="1" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,7,0" VerticalAlignment="Center"
+                    chrome:WindowDecorationProperties.ElementRole="User">
+          <Button x:Name="RotateButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="向右旋转" ToolTip.Tip="向右旋转 (R)"><local:Glyph Kind="Rotate" RenderTransform="scaleX(-1)" /></Button>
+          <Button x:Name="FlipButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="水平翻转" ToolTip.Tip="水平翻转 (H)"><local:Glyph Kind="Flip" /></Button>
+          <Button x:Name="SlideshowButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="播放幻灯片" ToolTip.Tip="播放幻灯片 (F5)"><local:Glyph x:Name="SlideshowIcon" Kind="Play" /></Button>
+          <Button x:Name="FullscreenButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="全屏" ToolTip.Tip="全屏 (F11)"><local:Glyph Kind="Fullscreen" /></Button>
+          <Button x:Name="DetailsButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="图片详情" ToolTip.Tip="图片详情 (I)"><local:Glyph Kind="Info" /></Button>
+          <Button x:Name="MoreButton" Classes="tool" AutomationProperties.Name="更多操作" ToolTip.Tip="更多操作"><local:Glyph Kind="More" /></Button>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal">
+          <Button x:Name="MinimizeWindowButton" Classes="caption" AutomationProperties.Name="最小化窗口" ToolTip.Tip="最小化"
+                  chrome:WindowDecorationProperties.ElementRole="MinimizeButton"><local:Glyph Kind="CaptionMinimize" Width="15" Height="15" /></Button>
+          <Button x:Name="MaximizeWindowButton" Classes="caption" AutomationProperties.Name="最大化窗口" ToolTip.Tip="最大化"
+                  chrome:WindowDecorationProperties.ElementRole="MaximizeButton"><local:Glyph x:Name="MaximizeWindowIcon" Kind="CaptionMaximize" Width="15" Height="15" /></Button>
+          <Button x:Name="CloseWindowButton" Classes="caption close" AutomationProperties.Name="关闭窗口" ToolTip.Tip="关闭"
+                  chrome:WindowDecorationProperties.ElementRole="CloseButton"><local:Glyph Kind="Close" Width="16" Height="16" /></Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+      <Border x:Name="Stage" Classes="viewer-canvas" ClipToBounds="True" AutomationProperties.Name="图片预览区" DragDrop.AllowDrop="True">
+        <Grid>
+          <controls:ImageViewport x:Name="Viewport" Focusable="True" AutomationProperties.Name="图片画布" CheckerboardLightColor="{DynamicResource CheckLight}" CheckerboardDarkColor="{DynamicResource CheckDark}" />
+          <StackPanel x:Name="EmptyCard" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="34,10" Spacing="10">
+            <Button x:Name="EmptyOpenButton" Classes="tool primary" HorizontalAlignment="Center" AutomationProperties.Name="打开图片">
+              <StackPanel Orientation="Horizontal" Spacing="7"><local:Glyph Kind="Open" /><TextBlock Text="打开图片" VerticalAlignment="Center" /></StackPanel>
+            </Button>
+            <TextBlock Text="也可以把图片或文件夹拖到这里" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel x:Name="FileError" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="42,10" MaxWidth="430" Spacing="9">
+            <local:Glyph Kind="Alert" Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource Error}" />
+            <TextBlock Text="无法显示这张图片" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" />
+            <TextBlock x:Name="FileErrorText" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+            <Button x:Name="RetryButton" Classes="tool" Content="重试" HorizontalAlignment="Center" />
+          </StackPanel>
+          <Border x:Name="BusyChip" IsVisible="False" IsHitTestVisible="False" BorderThickness="1" CornerRadius="8" BorderBrush="{DynamicResource Stroke}" Background="{DynamicResource Shell}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,15,0,0" Padding="13,7">
+            <StackPanel Orientation="Horizontal" Spacing="8"><ProgressBar Width="23" Height="3" IsIndeterminate="True" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" /><TextBlock x:Name="BusyText" Text="正在打开图片…" Classes="muted" /></StackPanel>
+          </Border>
+          <Button x:Name="PreviousButton" Classes="tool rail" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0" AutomationProperties.Name="上一张" ToolTip.Tip="上一张 (←)"><local:Glyph Kind="Left" /></Button>
+          <Button x:Name="NextButton" Classes="tool rail" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0" AutomationProperties.Name="下一张" ToolTip.Tip="下一张 (→)"><local:Glyph Kind="Right" /></Button>
+          <Button x:Name="ExitFullscreenButton" Classes="tool rail" IsVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" AutomationProperties.Name="退出全屏" ToolTip.Tip="退出全屏 (Esc)"><local:Glyph Kind="ExitFullscreen" /></Button>
+          <Border x:Name="PlaybackBar" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,13" Background="{DynamicResource Shell}" CornerRadius="8" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Padding="4,2">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="PlayPauseButton" Classes="tool" AutomationProperties.Name="播放动画" ToolTip.Tip="播放或暂停 (空格)"><local:Glyph x:Name="PlayPauseIcon" Kind="Play" Width="16" Height="16" /></Button>
+              <Button x:Name="PreviousFrameButton" Classes="tool" AutomationProperties.Name="上一帧或页" ToolTip.Tip="上一帧或页 (Page Up)"><local:Glyph Kind="Left" Width="15" Height="15" /></Button>
+              <TextBlock x:Name="FrameCountText" Width="89" TextAlignment="Center" VerticalAlignment="Center" Classes="muted" />
+              <Button x:Name="NextFrameButton" Classes="tool" AutomationProperties.Name="下一帧或页" ToolTip.Tip="下一帧或页 (Page Down)"><local:Glyph Kind="Right" Width="15" Height="15" /></Button>
+            </StackPanel>
+          </Border>
+          <Border x:Name="ToastBorder" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,16" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="8" Padding="14,9" MaxWidth="470">
+            <TextBlock x:Name="ToastText" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+          </Border>
+        </Grid>
+      </Border>
+      <Border x:Name="DetailsPane" Classes="viewer-panel" Grid.Column="1" IsVisible="False" Width="266" BorderBrush="{DynamicResource Stroke}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="54,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="17,0,9,0">
+            <TextBlock Text="详情" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button x:Name="CloseDetailsButton" Grid.Column="1" Classes="tool" VerticalAlignment="Center" AutomationProperties.Name="关闭详情"><local:Glyph Kind="Close" /></Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="DetailsItems" Margin="17,0,17,16" Spacing="12" />
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border x:Name="FilmBand" Classes="viewer-panel" Grid.Row="2" IsVisible="False" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="12,6,12,5">
+      <Grid ColumnDefinitions="Auto,*,Auto" Height="51">
+        <Button x:Name="FilmScrollBack" Classes="tool" Margin="0,0,5,0" VerticalAlignment="Center" AutomationProperties.Name="向左滚动缩略图"><local:Glyph Kind="Left" Width="15" Height="15" /></Button>
+        <ListBox x:Name="FilmList" Grid.Column="1" Classes="film" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="文件夹缩略图">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:ThumbItem">
+              <Grid Width="76" Height="45" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}">
+                <Border Background="{DynamicResource Card}" CornerRadius="4" ClipToBounds="True">
+                  <Grid>
+                    <local:Glyph Kind="Image" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasImage}" />
+                    <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                  </Grid>
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button x:Name="FilmScrollForward" Grid.Column="2" Classes="tool" Margin="5,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="向右滚动缩略图"><local:Glyph Kind="Right" Width="15" Height="15" /></Button>
+      </Grid>
+    </Border>
+    <Border x:Name="StatusBar" Grid.Row="3" Height="38" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="13,0">
+      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Stretch">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="FilmToggle" Classes="tool" Margin="-3,0,0,0" AutomationProperties.Name="显示缩略图" ToolTip.Tip="显示或隐藏缩略图 (T)"><local:Glyph Kind="Film" Width="17" Height="17" /></Button>
+          <TextBlock x:Name="PositionText" Classes="muted" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="ZoomOut" Classes="tool" IsEnabled="False" AutomationProperties.Name="缩小" ToolTip.Tip="缩小 (-)"><local:Glyph Kind="Minus" Width="17" Height="17" /></Button>
+          <Button x:Name="ZoomValue" Classes="tool" MinWidth="58" IsEnabled="False" Content="—" AutomationProperties.Name="实际大小" ToolTip.Tip="实际大小 (1)" />
+          <Button x:Name="ZoomIn" Classes="tool" IsEnabled="False" AutomationProperties.Name="放大" ToolTip.Tip="放大 (+)"><local:Glyph Kind="Plus" Width="17" Height="17" /></Button>
+          <Border Width="1" Height="18" Margin="5,0" Background="{DynamicResource Stroke}" />
+          <Button x:Name="FitButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="适应窗口" ToolTip.Tip="适应窗口 (0)"><local:Glyph Kind="Fit" Width="17" Height="17" /></Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
+

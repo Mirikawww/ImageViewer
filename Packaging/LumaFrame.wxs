@@ -1,0 +1,48 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="图片查看器" Manufacturer="Mirikawww" Version="$(var.AppVersion)"
+           UpgradeCode="{E040C721-FB6D-4C36-9490-64A7659AF338}"
+           Scope="perUser" Language="2052" Codepage="936" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="此电脑已安装更新版本的图片查看器。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="CURRENT_WINDOWS_BUILD">
+      <RegistrySearch Id="FindWindowsBuild" Root="HKLM" Type="raw" Bitness="always64"
+                      Key="Software\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" />
+    </Property>
+    <Launch Condition="Installed OR (VersionNT64 AND CURRENT_WINDOWS_BUILD &gt;= 19045)"
+            Message="图片查看器需要 Windows 10 22H2 或更新版本。" />
+    <Property Id="LEGACY_INNO_INSTALL">
+      <RegistrySearch Id="FindInnoInstall" Root="HKCU" Type="raw" Bitness="always64"
+                      Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\{0C5C9FD8-364D-4A38-A932-F806CB23F40C}_is1"
+                      Name="UninstallString" />
+    </Property>
+    <Launch Condition="Installed OR NOT LEGACY_INNO_INSTALL"
+            Message="请从 Windows 的已安装应用中卸载旧安装版，再运行此安装程序。卸载会保留图片和个人设置。" />
+    <Icon Id="ProductIcon" SourceFile="$(var.AppIcon)" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="LumaFrame">
+          <Directory Id="FileIconsFolder" Name="FileIcons" />
+          <Directory Id="NoticesFolder" Name="ThirdParty" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Component Id="ViewerShortcut" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="StartMenuShortcut" Name="图片查看器" Target="[#ViewerExe]" WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" Key="Software\LumaFrame\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <Feature Id="Viewer" Title="图片查看器">
+      <ComponentGroupRef Id="ViewerFiles" />
+      <ComponentRef Id="ViewerShortcut" />
+      <ComponentRef Id="ViewerAssociations" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+  </Package>
+</Wix>
