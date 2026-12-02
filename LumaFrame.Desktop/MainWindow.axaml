@@ -18,7 +18,11 @@
           <Button x:Name="OpenFolderButton" Classes="tool" AutomationProperties.Name="打开文件夹" ToolTip.Tip="打开文件夹 (Ctrl+Shift+O)"><local:Glyph Kind="Folder" /></Button>
           <Button x:Name="RecentButton" Classes="tool" AutomationProperties.Name="最近打开" ToolTip.Tip="最近打开"><local:Glyph Kind="Recent" /></Button>
         </StackPanel>
-        <Border x:Name="WindowDragRegion" Grid.Column="1" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+        <Border x:Name="WindowDragRegion" Grid.Column="1" Background="Transparent" Padding="10,0" ClipToBounds="True"
+                chrome:WindowDecorationProperties.ElementRole="TitleBar">
+          <TextBlock x:Name="TitleFilename" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     TextAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+        </Border>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" Margin="0,0,7,0" VerticalAlignment="Center"
                     chrome:WindowDecorationProperties.ElementRole="User">
           <Button x:Name="RotateButton" Classes="tool" IsEnabled="False" AutomationProperties.Name="向右旋转" ToolTip.Tip="向右旋转 (R)"><local:Glyph Kind="Rotate" RenderTransform="scaleX(-1)" /></Button>

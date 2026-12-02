@@ -49,6 +49,8 @@ session.Dispatch<int>(async () =>
         SystemAccentPalette.Apply(app.Resources, colors.GetColorValues().AccentColor1);
         Assert(window.FindControl<StackPanel>("EmptyCard")!.IsVisible, "empty state visible");
         Assert(!window.FindControl<Button>("RotateButton")!.IsEnabled, "empty state disables transform");
+        var titleFilename = window.FindControl<TextBlock>("TitleFilename")!;
+        Assert(string.IsNullOrEmpty(titleFilename.Text), "empty viewer has no filename in title bar");
         Shot(window, output, "empty");
         await window.OpenPathsAsync([fixtures]);
         Assert(window.CurrentPath is not null, "open directory");
@@ -59,10 +61,14 @@ session.Dispatch<int>(async () =>
         var viewport = window.FindControl<ImageViewport>("Viewport")!;
         Assert(viewport.FitMode && viewport.Zoom > 0, "fit initial");
         Assert(window.Title == "图片查看器" && window.FindControl<TextBlock>("StatusFilename") is null,
-            "window identity is fixed and the image filename has no persistent title");
+            "window identity and status bar stay unchanged");
+        Assert(titleFilename.Text == Path.GetFileName(firstPicture), "title bar shows the current filename with extension");
         var titlebar = window.FindControl<Border>("WindowDragRegion")!;
-        Assert(Avalonia.Controls.Chrome.WindowDecorationProperties.GetElementRole(titlebar) == WindowDecorationsElementRole.TitleBar,
-            "blank toolbar region is a window drag target");
+        window.UpdateLayout();
+        Assert(titleFilename.Bounds.Width > 0 && Math.Abs(titleFilename.Bounds.Center.X - titlebar.Bounds.Width / 2) <= 1,
+            "filename is centered in the remaining space between toolbar controls");
+        Assert(Avalonia.Controls.Chrome.WindowDecorationProperties.GetElementRole(titlebar) == WindowDecorationsElementRole.TitleBar
+            && !titleFilename.IsHitTestVisible, "filename leaves the title bar draggable");
         var maximize = window.FindControl<Button>("MaximizeWindowButton")!;
         maximize.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert(window.WindowState == WindowState.Maximized && window.FindControl<Glyph>("MaximizeWindowIcon")!.Kind == "CaptionRestore",
@@ -98,6 +104,7 @@ session.Dispatch<int>(async () =>
         Assert(!window.FindControl<Border>("DetailsPane")!.IsVisible, "dismiss details");
         window.KeyPressQwerty(PhysicalKey.ArrowRight, RawInputModifiers.None);
         await WaitFor(() => window.IsImageReady && window.CurrentPath != firstPicture, "navigate right");
+        Assert(titleFilename.Text == Path.GetFileName(window.CurrentPath), "title filename follows navigation");
         window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
         await WaitFor(() => window.IsImageReady && window.CurrentPath == firstPicture, "navigate left");
 
@@ -167,6 +174,16 @@ session.Dispatch<int>(async () =>
         await Task.Delay(200);
         Assert(viewport.Bounds.Width > 100 && viewport.Bounds.Height > 100, "compact HiDPI remains usable");
         Shot(window, output, "compact-hidpi");
+        var longName = new string('W', 120) + ".jpeg";
+        var longPath = Path.Combine(scratch, longName);
+        File.Copy(firstPicture, longPath);
+        await window.OpenPathsAsync([longPath]);
+        window.UpdateLayout();
+        Assert(window.IsImageReady && titleFilename.Text == longName && titleFilename.TextTrimming == TextTrimming.CharacterEllipsis
+            && titleFilename.Bounds.Width > 0 && titleFilename.Bounds.Width <= titlebar.Bounds.Width - titlebar.Padding.Left - titlebar.Padding.Right + 1
+            && Math.Abs(titleFilename.Bounds.Center.X - titlebar.Bounds.Width / 2) <= 1,
+            "long filenames stay centered and trim inside the compact HiDPI title bar");
+        Shot(window, output, "compact-long-filename");
     }
     finally { window.Close(); }
     return 0;

@@ -15,6 +15,7 @@ public sealed partial class MainWindow
     {
         var ready = IsImageReady;
         var item = _index >= 0 && _index < _items.Length ? _items[_index] : null;
+        TitleFilename.Text = item?.Name;
         EmptyCard.IsVisible = item is null && !FileError.IsVisible;
         Toolbar.IsVisible = StatusBar.IsVisible = !_fullscreen;
         UpdateFilmstripVisibility();
