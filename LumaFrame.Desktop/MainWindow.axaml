@@ -56,7 +56,7 @@
             <local:Glyph Kind="Alert" Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource Error}" />
             <TextBlock Text="无法显示这张图片" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" />
             <TextBlock x:Name="FileErrorText" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
-            <Button x:Name="RetryButton" Classes="tool" Content="重试" HorizontalAlignment="Center" />
+            <Button x:Name="RetryButton" Classes="tool primary" Content="重试" HorizontalAlignment="Center" />
           </StackPanel>
           <Border x:Name="BusyChip" IsVisible="False" IsHitTestVisible="False" BorderThickness="1" CornerRadius="8" BorderBrush="{DynamicResource Stroke}" Background="{DynamicResource Shell}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,15,0,0" Padding="13,7">
             <StackPanel Orientation="Horizontal" Spacing="8"><ProgressBar Width="23" Height="3" IsIndeterminate="True" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" /><TextBlock x:Name="BusyText" Text="正在打开图片…" Classes="muted" /></StackPanel>
