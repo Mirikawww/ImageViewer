@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -35,6 +37,14 @@ public sealed class ImageViewport : Control
     private bool _frameMayHaveAlpha;
     private Vector _pan;
     private Vector _panLimit;
+    private readonly Stopwatch _zoomClock = new();
+    private double _startZoom, _displayZoom;
+    private Vector _startPan, _displayPan;
+    private bool _framePending;
+
+    internal double DisplayZoom => _zoomClock.IsRunning ? _displayZoom : Zoom;
+    private Vector DisplayPan => _zoomClock.IsRunning ? _displayPan : RenderCenter(OrientedDrawSize) - ViewportCenter;
+    internal bool? AnimationOverride { get; set; }
     private IBrush? _checkerBrush;
     private bool _resolutionRequested;
     private bool _resolutionCheckQueued;
@@ -122,7 +132,7 @@ public sealed class ImageViewport : Control
         }
 
         var notify = geometryChanged || (reset && (hadFrame || bitmap is not null));
-        UpdateView(notify);
+        UpdateView(notify, preserveAnimation: !reset && !geometryChanged);
     }
 
     public void Fit()
@@ -130,9 +140,10 @@ public sealed class ImageViewport : Control
         VerifyAccess();
         if (_bitmap is null || FitMode) return;
         CancelPointer();
+        BeginZoom();
         FitMode = true;
         _pan = default;
-        UpdateView(notify: true);
+        UpdateView(notify: true, preserveAnimation: true);
     }
 
     public void ActualSize()
@@ -141,10 +152,11 @@ public sealed class ImageViewport : Control
         if (_bitmap is null) return;
         var notify = FitMode || Zoom != 1;
         CancelPointer();
+        BeginZoom();
         FitMode = false;
         Zoom = 1;
         _pan = default;
-        UpdateView(notify);
+        UpdateView(notify, preserveAnimation: true);
     }
 
     public void ZoomStep(int direction)
@@ -201,11 +213,11 @@ public sealed class ImageViewport : Control
         context.FillRectangle(Brushes.Transparent, viewport);
         if (_bitmap is not { } bitmap) return;
 
-        var scale = Zoom / _renderScaling;
+        var scale = DisplayZoom / _renderScaling;
         var width = _imagePixels.Width * scale;
         var height = _imagePixels.Height * scale;
         var orientedSize = (QuarterTurns & 1) == 0 ? new Size(width, height) : new Size(height, width);
-        var center = RenderCenter(orientedSize);
+        var center = _zoomClock.IsRunning ? ViewportCenter + _displayPan : RenderCenter(orientedSize);
 
         if (Checkerboard && _frameMayHaveAlpha)
         {
@@ -214,7 +226,7 @@ public sealed class ImageViewport : Control
             DrawCheckerboard(context, viewport, image);
         }
 
-        var useNearest = _framePixels == _imagePixels && (Zoom >= NearestZoom || Zoom == 1);
+        var useNearest = _framePixels == _imagePixels && !_zoomClock.IsRunning && (Zoom >= NearestZoom || Zoom == 1);
         using var sampling = context.PushRenderOptions(useNearest ? Nearest : Smooth);
         using var orientation = context.PushTransform(ImageViewportMath.Orientation(QuarterTurns, FlipX, center));
         context.DrawImage(bitmap, new Rect(-width / 2, -height / 2, width, height));
@@ -234,6 +246,8 @@ public sealed class ImageViewport : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (_topLevel is { } topLevel) topLevel.ScalingChanged -= OnScalingChanged;
+        _zoomClock.Stop();
+        _framePending = false;
         _topLevel = null;
         CancelPointer();
         base.OnDetachedFromVisualTree(e);
@@ -308,6 +322,12 @@ public sealed class ImageViewport : Control
         if (!_pointerMoved)
         {
             if (WithinClickThreshold(delta)) return;
+            if (_zoomClock.IsRunning && !FitMode)
+            {
+                Zoom = _displayZoom;
+                _pan = _displayPan;
+                UpdateView(notify: true);
+            }
             _pointerMoved = true;
             UpdateCursor();
         }
@@ -367,14 +387,61 @@ public sealed class ImageViewport : Control
         if (zoom == Zoom) return;
         CancelPointer();
         var center = ViewportCenter;
-        var drawnPan = RenderCenter(OrientedDrawSize) - center;
-        _pan = ImageViewportMath.AnchorPan(drawnPan, center, anchor, zoom / Zoom);
+        var targetPan = ImageViewportMath.AnchorPan(DisplayPan, center, anchor, zoom / DisplayZoom);
+        BeginZoom();
+        _pan = targetPan;
         FitMode = false;
         Zoom = zoom;
-        UpdateView(notify: true);
+        UpdateView(notify: true, preserveAnimation: true);
     }
 
-    private void UpdateView(bool notify = false)
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    private static extern bool SystemParametersInfo(uint action, uint param, out int value, uint flags);
+
+    private static bool AnimationsEnabled() => !OperatingSystem.IsWindows() ||
+        !SystemParametersInfo(0x1042 /* SPI_GETCLIENTAREAANIMATION */, 0, out var enabled, 0) || enabled != 0;
+
+    private void BeginZoom()
+    {
+        if (_topLevel is null || !HasViewportArea || !(AnimationOverride ?? AnimationsEnabled()))
+        {
+            _zoomClock.Stop();
+            return;
+        }
+
+        _startZoom = _displayZoom = DisplayZoom;
+        _startPan = _displayPan = DisplayPan;
+        _zoomClock.Restart();
+        RequestZoomFrame();
+    }
+
+    private void RequestZoomFrame()
+    {
+        if (_framePending || _topLevel is not { } top) return;
+        _framePending = true;
+        top.RequestAnimationFrame(_ =>
+        {
+            if (_topLevel != top) return;
+            _framePending = false;
+            if (!_zoomClock.IsRunning) return;
+            var t = Math.Min(1, _zoomClock.Elapsed.TotalMilliseconds / 160);
+            if (t >= 1) _zoomClock.Stop();
+            else
+            {
+                // Interpolate in log space, then move the center in proportion to scale.
+                var ease = 1 - Math.Pow(1 - t, 3);
+                _displayZoom = _startZoom * Math.Pow(Zoom / _startZoom, ease);
+                var fraction = Zoom == _startZoom ? ease : (_displayZoom - _startZoom) / (Zoom - _startZoom);
+                var pan = _startPan + (_pan - _startPan) * fraction;
+                var size = OrientedDrawSize * (_displayZoom / Zoom);
+                _displayPan = ImageViewportMath.ClampPan(pan, ImageViewportMath.PanLimit(Bounds.Size, size));
+                RequestZoomFrame();
+            }
+            InvalidateVisual();
+        });
+    }
+
+    private void UpdateView(bool notify = false, bool preserveAnimation = false)
     {
         if (FitMode)
         {
@@ -385,6 +452,7 @@ public sealed class ImageViewport : Control
             Zoom = zoom;
         }
 
+        if (!preserveAnimation || (_startZoom == Zoom && _startPan == _pan)) _zoomClock.Stop();
         _panLimit = ImageViewportMath.PanLimit(Bounds.Size, OrientedDrawSize);
         _pan = ImageViewportMath.ClampPan(_pan, _panLimit);
         UpdateCursor();

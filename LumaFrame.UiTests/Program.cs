@@ -60,6 +60,20 @@ session.Dispatch<int>(async () =>
         Assert(window.FindControl<Border>("FilmBand")!.IsVisible, "filmstrip visible");
         var viewport = window.FindControl<ImageViewport>("Viewport")!;
         Assert(viewport.FitMode && viewport.Zoom > 0, "fit initial");
+        viewport.AnimationOverride = true;
+        viewport.ActualSize();
+        viewport.ZoomStep(1);
+        viewport.ZoomStep(1);
+        Assert(viewport.Zoom == 1.5, "rapid steps accumulate on target");
+        Assert(viewport.DisplayZoom < viewport.Zoom, "zoom starts without jumping to target");
+        await WaitFor(() => viewport.DisplayZoom == 1.5, "zoom settles exactly");
+        viewport.Fit();
+        Assert(viewport.DisplayZoom == 1.5, "fit starts from visible scale");
+        viewport.AnimationOverride = false;
+        viewport.ZoomStep(1);
+        Assert(viewport.DisplayZoom == viewport.Zoom, "reduced motion skips animation");
+        viewport.Fit();
+        viewport.AnimationOverride = null;
         Assert(window.Title == "图片查看器" && window.FindControl<TextBlock>("StatusFilename") is null,
             "window identity and status bar stay unchanged");
         Assert(titleFilename.Text == Path.GetFileName(firstPicture), "title bar shows the current filename with extension");
