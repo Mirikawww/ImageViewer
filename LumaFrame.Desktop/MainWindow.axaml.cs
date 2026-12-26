@@ -195,6 +195,9 @@ public sealed partial class MainWindow : Window
         {
             var immediatePath = ImmediateTargetPath(paths);
             Task loadTask;
+            var firstItem = new TaskCompletionSource<FolderItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var scanTask = Task.Run(() => ImageFolder.Scan(paths, sort, reverse, token,
+                item => firstItem.TrySetResult(item)), token);
             if (immediatePath is not null)
             {
                 StopSlide();
@@ -207,9 +210,20 @@ public sealed partial class MainWindow : Window
             else
             {
                 loadTask = Task.CompletedTask;
+                if (await Task.WhenAny(scanTask, firstItem.Task) == firstItem.Task &&
+                    !token.IsCancellationRequested && !_closing)
+                {
+                    var first = await firstItem.Task;
+                    StopSlide();
+                    _explicitSet = false;
+                    SetFolder([first]);
+                    _index = 0;
+                    RefreshChrome();
+                    loadTask = LoadAsync(0, remember: true);
+                }
             }
 
-            var result = await Task.Run(() => ImageFolder.Scan(paths, sort, reverse, token), token);
+            var result = await scanTask;
             if (token.IsCancellationRequested || _closing) return;
             if (result.Items.Length == 0)
             {
@@ -227,8 +241,11 @@ public sealed partial class MainWindow : Window
             if (_index < 0) _index = result.Index;
             UpdateFilmSelection();
             RefreshChrome();
-            await loadTask;
-            if (immediatePath is null) await LoadAsync(result.Index, remember: true);
+            var selectedPath = result.Items[result.Index].Path;
+            if (currentPath is null || !StringComparer.OrdinalIgnoreCase.Equals(currentPath, selectedPath))
+                await LoadAsync(result.Index, remember: true);
+            else
+                await loadTask;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (IsFileError(ex)) { Toast(FriendlyError(ex), error: true); }
@@ -274,6 +291,7 @@ public sealed partial class MainWindow : Window
         using var loading = new CancellationTokenSource();
         _loadCancellation = loading;
         var token = loading.Token;
+        _thumbnails.SetPriorityLoad(true);
         RetireSource(keepDisplay: true);
         _index = index;
         UpdateFilmSelection();
@@ -334,6 +352,7 @@ public sealed partial class MainWindow : Window
                 RefreshChrome();
                 if (_sliding) ScheduleSlide();
             }
+            _thumbnails.SetPriorityLoad(false);
         }
     }
 

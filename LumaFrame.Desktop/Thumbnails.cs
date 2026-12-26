@@ -32,14 +32,35 @@ public sealed class ThumbItem(string path, string name) : INotifyPropertyChanged
 internal sealed class Thumbnails(ImageDecoder decoder) : IDisposable
 {
     private const int CacheSize = 100;
-    private readonly SemaphoreSlim _worker = new(1);
+    private readonly SemaphoreSlim _worker = new(2);
     private readonly Dictionary<ThumbItem, CancellationTokenSource> _pending = [];
     private readonly Dictionary<ThumbItem, LinkedListNode<ThumbItem>> _cache = [];
     private readonly LinkedList<ThumbItem> _lru = [];
     private readonly HashSet<ThumbItem> _failed = [];
+    private readonly HashSet<ThumbItem> _deferred = [];
+    private int _priorityLoads;
+
+    public void SetPriorityLoad(bool active)
+    {
+        if (active)
+        {
+            _priorityLoads++;
+            return;
+        }
+
+        if (_priorityLoads == 0 || --_priorityLoads != 0) return;
+        var deferred = _deferred.ToArray();
+        _deferred.Clear();
+        foreach (var item in deferred) Request(item);
+    }
 
     public async void Request(ThumbItem item)
     {
+        if (_priorityLoads > 0)
+        {
+            _deferred.Add(item);
+            return;
+        }
         if (_cache.Remove(item, out var existing))
         {
             _lru.Remove(existing);
@@ -81,6 +102,8 @@ internal sealed class Thumbnails(ImageDecoder decoder) : IDisposable
 
     public void Dispose()
     {
+        _priorityLoads = 0;
+        _deferred.Clear();
         foreach (var source in _pending.Values.ToArray()) source.Cancel();
         _pending.Clear();
         foreach (var item in _lru) item.Image = null;

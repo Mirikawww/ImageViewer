@@ -18,7 +18,8 @@ internal sealed record ImageFolder(FolderItem[] Items, int Index, bool ExplicitS
     private static readonly StringComparer PathComparer = StringComparer.OrdinalIgnoreCase;
     private static readonly Lazy<HashSet<string>> Extensions = new(() => new(ImageDecoder.Extensions, PathComparer));
 
-    public static ImageFolder Scan(string[] inputs, FolderSort sort, bool reverse, CancellationToken token)
+    public static ImageFolder Scan(string[] inputs, FolderSort sort, bool reverse, CancellationToken token,
+        Action<FolderItem>? firstItemFound = null)
     {
         if (inputs.Length == 0) return new([], -1, false);
         var selection = Path.GetFullPath(inputs[0]);
@@ -33,7 +34,12 @@ internal sealed record ImageFolder(FolderItem[] Items, int Index, bool ExplicitS
         {
             token.ThrowIfCancellationRequested();
             if (!Extensions.Value.Contains(Path.GetExtension(path)) || !set.Add(path)) continue;
-            try { items.Add(FolderItem.FromPath(path)); }
+            try
+            {
+                var item = FolderItem.FromPath(path);
+                items.Add(item);
+                if (items.Count == 1) firstItemFound?.Invoke(item);
+            }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
