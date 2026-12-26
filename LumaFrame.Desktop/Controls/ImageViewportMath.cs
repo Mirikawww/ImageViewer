@@ -126,4 +126,17 @@ internal static class ImageViewportMath
         var following = StepZoom(target, direction, minimum);
         return Math.Clamp(target * Math.Pow(following / target, distance - remaining), minimum, MaxZoom);
     }
+
+    internal static double OnePercentZoom(double zoom, double delta, double minimum)
+    {
+        if (!double.IsFinite(delta) || delta == 0) return zoom;
+        var distance = Math.Clamp(delta, -64, 64);
+        return Math.Clamp(zoom + distance * .01, minimum, MaxZoom);
+    }
+
+    internal static int ZoomAcceleration(double elapsedMilliseconds, int previous)
+    {
+        if (!double.IsFinite(elapsedMilliseconds) || elapsedMilliseconds > 180) return 1;
+        return Math.Clamp(previous + 1, 1, 8);
+    }
 }

@@ -175,6 +175,7 @@ public sealed partial class MainWindow
             Submenu("查看", [
                 Check("显示缩略图", _settings.Current.Filmstrip, ToggleFilmstrip, _items.Length > 1),
                 Check("显示透明棋盘格", _settings.Current.Checkerboard, ToggleCheckerboard),
+                Check("更精细的缩放", _settings.Current.OnePercentZoom, ToggleOnePercentZoom),
                 Check("自动播放动图", _settings.Current.AutoPlay, ToggleAutoPlay),
                 Command("向左旋转", () => Rotate(-1), "Shift+R", ready),
                 Command("还原旋转和翻转", Viewport.ResetTransform, enabled: ready),

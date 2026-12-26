@@ -41,6 +41,9 @@ public sealed class ImageViewport : Control
     private double _startZoom, _displayZoom;
     private Vector _startPan, _displayPan;
     private bool _framePending;
+    private long _fineZoomTimestamp;
+    private int _fineZoomDirection;
+    private int _fineZoomAcceleration;
 
     internal double DisplayZoom => _zoomClock.IsRunning ? _displayZoom : Zoom;
     private Vector DisplayPan => _zoomClock.IsRunning ? _displayPan : RenderCenter(OrientedDrawSize) - ViewportCenter;
@@ -65,6 +68,9 @@ public sealed class ImageViewport : Control
     }
 
     public bool FitMode { get; private set; } = true;
+
+    /// <summary>Uses 1% zoom increments when enabled.</summary>
+    public bool OnePercentZoom { get; set; } = true;
 
     /// <summary>Physical screen pixels per original image pixel. 1 is 100% on every monitor.</summary>
     public double Zoom { get; private set; } = 1;
@@ -282,7 +288,24 @@ public sealed class ImageViewport : Control
     {
         base.OnPointerWheelChanged(e);
         if (_bitmap is null || !double.IsFinite(e.Delta.Y) || e.Delta.Y == 0) return;
-        ZoomTo(ImageViewportMath.WheelZoom(Zoom, e.Delta.Y, MinimumZoom), e.GetPosition(this));
+        var zoomDelta = e.Delta.Y;
+        if (OnePercentZoom)
+        {
+            var direction = Math.Sign(zoomDelta);
+            var now = Stopwatch.GetTimestamp();
+            var elapsed = _fineZoomTimestamp == 0 ? double.PositiveInfinity
+                : (now - _fineZoomTimestamp) * 1000d / Stopwatch.Frequency;
+            _fineZoomAcceleration = direction == _fineZoomDirection
+                ? ImageViewportMath.ZoomAcceleration(elapsed, _fineZoomAcceleration)
+                : 1;
+            _fineZoomDirection = direction;
+            _fineZoomTimestamp = now;
+            zoomDelta *= _fineZoomAcceleration;
+        }
+        var zoom = OnePercentZoom
+            ? ImageViewportMath.OnePercentZoom(Zoom, zoomDelta, Math.Max(ImageViewportMath.StandardMinZoom, MinimumZoom))
+            : ImageViewportMath.WheelZoom(Zoom, e.Delta.Y, MinimumZoom);
+        ZoomTo(zoom, e.GetPosition(this));
         e.Handled = true;
     }
 

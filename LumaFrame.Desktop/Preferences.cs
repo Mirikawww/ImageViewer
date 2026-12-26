@@ -11,6 +11,7 @@ internal sealed class Preferences
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public bool Filmstrip { get; set; } = true;
     public bool Checkerboard { get; set; } = true;
+    public bool OnePercentZoom { get; set; } = true;
     public bool AutoPlay { get; set; } = true;
     public bool Details { get; set; }
     public int SlideSeconds { get; set; } = 4;

@@ -60,6 +60,12 @@ session.Dispatch<int>(async () =>
         Assert(window.FindControl<Border>("FilmBand")!.IsVisible, "filmstrip visible");
         var viewport = window.FindControl<ImageViewport>("Viewport")!;
         Assert(viewport.FitMode && viewport.Zoom > 0, "fit initial");
+        Assert(ImageViewportMath.OnePercentZoom(.02, -1, .01) == .01, "1% zoom reaches the 1% minimum");
+        Assert(Math.Abs(ImageViewportMath.OnePercentZoom(1, 1, .01) - 1.01) < 1e-9,
+            "1% zoom advances by one percentage point");
+        Assert(ImageViewportMath.ZoomAcceleration(300, 7) == 1 && ImageViewportMath.ZoomAcceleration(100, 2) == 3,
+            "fine zoom acceleration resets after a pause and grows during rapid input");
+        Assert(viewport.OnePercentZoom, "1% zoom is enabled by default");
         viewport.AnimationOverride = true;
         viewport.ActualSize();
         viewport.ZoomStep(1);

@@ -35,6 +35,7 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(SlideshowButton, _sliding ? "停止幻灯片" : "播放幻灯片");
         ToolTip.SetTip(SlideshowButton, _sliding ? "停止幻灯片 (F5)" : "播放幻灯片 (F5)");
         Viewport.Checkerboard = _settings.Current.Checkerboard;
+        Viewport.OnePercentZoom = _settings.Current.OnePercentZoom;
         PositionText.Text = item is null || _items.Length < 2 ? null : $"{_index + 1:N0} / {_items.Length:N0}";
         UpdateZoom();
         UpdatePlayback();
@@ -169,6 +170,13 @@ public sealed partial class MainWindow
         _settings.Current.Filmstrip = !_settings.Current.Filmstrip;
         RefreshChrome();
         UpdateFilmSelection();
+    }
+
+    private void ToggleOnePercentZoom()
+    {
+        _settings.Current.OnePercentZoom = !_settings.Current.OnePercentZoom;
+        Viewport.OnePercentZoom = _settings.Current.OnePercentZoom;
+        _settings.Save();
     }
 
     private ScrollViewer? FilmScroller() => FilmList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
