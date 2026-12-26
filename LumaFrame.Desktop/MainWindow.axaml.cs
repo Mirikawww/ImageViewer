@@ -193,17 +193,42 @@ public sealed partial class MainWindow : Window
         var busy = ShowBusyAfterDelay("正在读取文件夹…", token);
         try
         {
+            var immediatePath = ImmediateTargetPath(paths);
+            Task loadTask;
+            if (immediatePath is not null)
+            {
+                StopSlide();
+                _explicitSet = paths.Length > 1;
+                SetFolder([FolderItem.FromPath(immediatePath)]);
+                _index = 0;
+                RefreshChrome();
+                loadTask = LoadAsync(0, remember: true);
+            }
+            else
+            {
+                loadTask = Task.CompletedTask;
+            }
+
             var result = await Task.Run(() => ImageFolder.Scan(paths, sort, reverse, token), token);
             if (token.IsCancellationRequested || _closing) return;
             if (result.Items.Length == 0)
             {
+                await loadTask;
                 Toast("这个文件夹里没有可打开的图片。", error: true);
                 return;
             }
             StopSlide();
             _explicitSet = result.ExplicitSet;
+            var currentPath = CurrentPath;
             SetFolder(result.Items);
-            await LoadAsync(result.Index, remember: true);
+            _index = currentPath is null
+                ? result.Index
+                : Array.FindIndex(_items, item => StringComparer.OrdinalIgnoreCase.Equals(item.Path, currentPath));
+            if (_index < 0) _index = result.Index;
+            UpdateFilmSelection();
+            RefreshChrome();
+            await loadTask;
+            if (immediatePath is null) await LoadAsync(result.Index, remember: true);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (IsFileError(ex)) { Toast(FriendlyError(ex), error: true); }
@@ -217,6 +242,13 @@ public sealed partial class MainWindow : Window
             await scan.CancelAsync();
             await busy;
         }
+    }
+
+    private static string? ImmediateTargetPath(string[] paths)
+    {
+        if (paths.Length == 0) return null;
+        var path = Path.GetFullPath(paths[0]);
+        return File.Exists(path) ? path : null;
     }
 
     private void SetFolder(FolderItem[] items)
