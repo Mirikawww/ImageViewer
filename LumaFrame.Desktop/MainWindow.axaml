@@ -34,11 +34,11 @@
         </StackPanel>
         <StackPanel Grid.Column="3" Orientation="Horizontal">
           <Button x:Name="MinimizeWindowButton" Classes="caption" AutomationProperties.Name="最小化窗口" ToolTip.Tip="最小化"
-                  chrome:WindowDecorationProperties.ElementRole="MinimizeButton"><local:Glyph Kind="CaptionMinimize" Width="15" Height="15" /></Button>
+                  chrome:WindowDecorationProperties.ElementRole="MinimizeButton"><TextBlock Text="&#xE921;" FontFamily="Segoe Fluent Icons" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Button>
           <Button x:Name="MaximizeWindowButton" Classes="caption" AutomationProperties.Name="最大化窗口" ToolTip.Tip="最大化"
-                  chrome:WindowDecorationProperties.ElementRole="MaximizeButton"><local:Glyph x:Name="MaximizeWindowIcon" Kind="CaptionMaximize" Width="15" Height="15" /></Button>
+                  chrome:WindowDecorationProperties.ElementRole="MaximizeButton"><TextBlock x:Name="MaximizeWindowIcon" Text="&#xE922;" FontFamily="Segoe Fluent Icons" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Button>
           <Button x:Name="CloseWindowButton" Classes="caption close" AutomationProperties.Name="关闭窗口" ToolTip.Tip="关闭"
-                  chrome:WindowDecorationProperties.ElementRole="CloseButton"><local:Glyph Kind="Close" Width="16" Height="16" /></Button>
+                  chrome:WindowDecorationProperties.ElementRole="CloseButton"><TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" /></Button>
         </StackPanel>
       </Grid>
     </Border>

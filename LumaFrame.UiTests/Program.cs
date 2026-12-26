@@ -91,7 +91,7 @@ session.Dispatch<int>(async () =>
             && !titleFilename.IsHitTestVisible, "filename leaves the title bar draggable");
         var maximize = window.FindControl<Button>("MaximizeWindowButton")!;
         maximize.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
-        Assert(window.WindowState == WindowState.Maximized && window.FindControl<Glyph>("MaximizeWindowIcon")!.Kind == "CaptionRestore",
+        Assert(window.WindowState == WindowState.Maximized && window.FindControl<TextBlock>("MaximizeWindowIcon")!.Text == "",
             "caption maximize and restore icon");
         maximize.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert(window.WindowState == WindowState.Normal, "caption restore");

@@ -204,7 +204,7 @@ public sealed partial class MainWindow
     private void UpdateCaptionButtons()
     {
         var maximized = WindowState == WindowState.Maximized;
-        MaximizeWindowIcon.Kind = maximized ? "CaptionRestore" : "CaptionMaximize";
+        MaximizeWindowIcon.Text = maximized ? "" : "";
         var label = maximized ? "还原窗口" : "最大化窗口";
         AutomationProperties.SetName(MaximizeWindowButton, label);
         ToolTip.SetTip(MaximizeWindowButton, label);
