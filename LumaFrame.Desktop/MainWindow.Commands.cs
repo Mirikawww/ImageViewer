@@ -174,6 +174,7 @@ public sealed partial class MainWindow
                 Check("降序", _settings.Current.ReverseSort, () => { _settings.Current.ReverseSort = !_settings.Current.ReverseSort; SortFolder(_settings.Current.Sort); })]),
             Submenu("查看", [
                 Check("显示缩略图", _settings.Current.Filmstrip, ToggleFilmstrip, _items.Length > 1),
+                Check("加载所在文件夹", _settings.Current.LoadFolder, ToggleLoadFolder),
                 Check("显示透明棋盘格", _settings.Current.Checkerboard, ToggleCheckerboard),
                 Check("更精细的缩放", _settings.Current.OnePercentZoom, ToggleOnePercentZoom),
                 Check("自动播放动图", _settings.Current.AutoPlay, ToggleAutoPlay),
@@ -267,6 +268,12 @@ public sealed partial class MainWindow
     {
         _settings.Current.Checkerboard = !_settings.Current.Checkerboard;
         RefreshChrome();
+        _settings.Save();
+    }
+
+    private void ToggleLoadFolder()
+    {
+        _settings.Current.LoadFolder = !_settings.Current.LoadFolder;
         _settings.Save();
     }
 

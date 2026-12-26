@@ -57,9 +57,10 @@ session.Dispatch<int>(async () =>
         var firstPicture = Path.Combine(fixtures, "progressive-oriented.jpeg");
         await window.OpenPathsAsync([firstPicture]);
         Assert(window.IsImageReady && window.CurrentPath == firstPicture, "open JPEG in app");
-        Assert(window.FindControl<Border>("FilmBand")!.IsVisible, "filmstrip visible");
+        Assert(!window.FindControl<Border>("FilmBand")!.IsVisible, "single-file open does not load its folder by default");
         var viewport = window.FindControl<ImageViewport>("Viewport")!;
         Assert(viewport.FitMode && viewport.Zoom > 0, "fit initial");
+        Assert(!settings.Current.LoadFolder, "single-file folder loading is disabled by default");
         Assert(ImageViewportMath.OnePercentZoom(.02, -1, .01) == .01, "1% zoom reaches the 1% minimum");
         Assert(Math.Abs(ImageViewportMath.OnePercentZoom(1, 1, .01) - 1.01) < 1e-9,
             "1% zoom advances by one percentage point");
@@ -100,6 +101,8 @@ session.Dispatch<int>(async () =>
         await window.OpenPathsAsync([single]);
         Assert(window.IsImageReady && !window.FindControl<Border>("FilmBand")!.IsVisible && !window.FindControl<Button>("FilmToggle")!.IsVisible,
             "single image uses space without a filmstrip");
+        settings.Current.LoadFolder = true;
+        settings.Save();
         await window.OpenPathsAsync([firstPicture]);
         viewport.Focus();
         window.KeyPressQwerty(PhysicalKey.R, RawInputModifiers.None);

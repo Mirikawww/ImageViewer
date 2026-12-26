@@ -10,6 +10,7 @@ internal sealed class Preferences
 {
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public bool Filmstrip { get; set; } = true;
+    public bool LoadFolder { get; set; }
     public bool Checkerboard { get; set; } = true;
     public bool OnePercentZoom { get; set; } = true;
     public bool AutoPlay { get; set; } = true;

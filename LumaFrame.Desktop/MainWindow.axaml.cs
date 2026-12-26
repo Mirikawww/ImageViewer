@@ -194,6 +194,16 @@ public sealed partial class MainWindow : Window
         try
         {
             var immediatePath = ImmediateTargetPath(paths);
+            if (immediatePath is not null && paths.Length == 1 && !_settings.Current.LoadFolder)
+            {
+                StopSlide();
+                _explicitSet = false;
+                SetFolder([FolderItem.FromPath(immediatePath)]);
+                _index = 0;
+                RefreshChrome();
+                await LoadAsync(0, remember: true);
+                return;
+            }
             Task loadTask;
             var firstItem = new TaskCompletionSource<FolderItem>(TaskCreationOptions.RunContinuationsAsynchronously);
             var scanTask = Task.Run(() => ImageFolder.Scan(paths, sort, reverse, token,
